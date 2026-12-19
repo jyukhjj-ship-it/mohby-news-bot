@@ -4,9 +4,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
-CHANNEL_ID = os.getenv("CHANNEL_ID", "@mohby_gold_price")
-CHAT_IDS = [CHANNEL_ID]
-CHANNEL_LINK = "https://t.me/mohby_gold_price"
+CHAT_IDS = [-1002238358976, -1002095657202, -1002005909318]
 WEEKLY_PHOTO = os.getenv("WEEKLY_PHOTO", "")
 MAKKAH_TZ = ZoneInfo("Asia/Riyadh")
 NY_TZ = ZoneInfo("America/New_York")
@@ -19,7 +17,7 @@ def run_web():
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
 threading.Thread(target=run_web, daemon=True).start()
 
-# السوق - الوزنة الاولى الساكتة - يسكر معه ويفتح معه - الاثنين للجمعة
+# السوق - الوزنة الاولى الساكتة
 def is_market_open():
     now_ny = datetime.now(NY_TZ)
     wd = now_ny.weekday()
@@ -35,7 +33,7 @@ def send_msg(chat_id, text):
     except: pass
 
 def send_to_all(text):
-    for cid in CHAT_IDS:
+    for cid in list(CHAT_IDS):
         send_msg(cid, text)
         time.sleep(1)
 
@@ -47,7 +45,7 @@ def parse_event_time(raw):
     try: return datetime.strptime(raw, "%I:%M%p")
     except: return None
 
-# ============ من هنا - كودك انت - اخبار - نفس الوزنة ============
+# ============ من هنا - كودك انت - اخبار ============
 EXCLUDE_NEWS = ["eia", "bond auction", "tips auction", "cftc", "positions", "gasoline stocks", "heating oil", "distillate", "crude oil inventories", "natural gas", "baker hughes", "api weekly"]
 def translate_news(title, country=""):
     t = (title or "").lower().strip()
@@ -331,15 +329,15 @@ def send_weekly_report_to(chat_id):
         all_n = [x for x in all_n if today <= x["dt"].date() <= end]
     except: pass
     if not all_n:
-        txt = "عائلة محبي - التقرير الأسبوعي الملكي\n\nبتوقيت مكة المكرمة\n----------------\n\nهالاسبوع ما توجد اخبار قوية ولا وسط يا عائلة\n\nالسوق هادي هالاسبوع، حلل وتوكل على ربنا\nلا تستعجل، ولا تتهور، محبي معكم\n\nانت بعائلة محبي، انت بامان\n@Lovers6777\n" + CHANNEL_LINK
+        txt = "عائلة محبي - التقرير الأسبوعي الملكي\n\nبتوقيت مكة المكرمة\n----------------\n\nهالاسبوع ما توجد اخبار قوية ولا وسط يا عائلة\n\nالسوق هادي هالاسبوع، حلل وتوكل على ربنا\nلا تستعجل، ولا تتهور، محبي معكم\n\nانت بعائلة محبي، انت بامان\n"
         try: requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": chat_id, "text": txt}, timeout=10)
         except: pass
         return
-    txt = "عائلة محبي - التقرير الأسبوعي الملكي\nأهم أخبار الدولار لهذا الأسبوع\nبتوقيت مكة المكرمة\n----------------\n" + build_news_text(all_n) + "\n----------------\nلا تدخل وقت الخبر القوي\nانتظر السوق يهدى، بعدين حلل وادخل نظيف\nالوسط يأثر بس خفيف، تداول بحذر\nانت بعائلة محبي، انت بأمان\nعائلتك معك، محبي معك\n@Lovers6777\n" + CHANNEL_LINK
+    txt = "عائلة محبي - التقرير الأسبوعي الملكي\nأهم أخبار الدولار لهذا الأسبوع\nبتوقيت مكة المكرمة\n----------------\n" + build_news_text(all_n) + "\n----------------\nلا تدخل وقت الخبر القوي\nانتظر السوق يهدى، بعدين حلل وادخل نظيف\nالوسط يأثر بس خفيف، تداول بحذر\nانت بعائلة محبي، انت بأمان\nعائلتك معك، محبي معك\n"
     try: requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": chat_id, "text": txt}, timeout=10)
     except: pass
 def send_weekly_report():
-    for cid in CHAT_IDS: send_weekly_report_to(cid); time.sleep(1)
+    for cid in list(CHAT_IDS): send_weekly_report_to(cid); time.sleep(1)
 def send_daily_report_to(chat_id):
     try:
         now = datetime.utcnow() + timedelta(hours=3)
@@ -350,19 +348,50 @@ def send_daily_report_to(chat_id):
         all_n = get_all_news(force_fresh=False)
         today_list = [x for x in all_n if x["dt"].date() == now.date()][:12]
         if not today_list:
-            txt = f"عائلة محبي - التقرير اليومي\n\n{date_str}\nبتوقيت مكة\n----------------\n\nاليوم ما توجد اخبار قوية ولا وسط يا عائلة\n\nالسوق هادي اليوم، حلل وتوكل على ربنا\nلا تستعجل، ولا تتهور\nرزقك مكتوب، وربنا معك\n\nمحبي معكم، وعائلة محبي معكم\n\nانت بعائلة محبي، انت بامان\n@Lovers6777"
+            txt = f"عائلة محبي - التقرير اليومي\n\n{date_str}\nبتوقيت مكة\n----------------\n\nاليوم ما توجد اخبار قوية ولا وسط يا عائلة\n\nالسوق هادي اليوم، حلل وتوكل على ربنا\nلا تستعجل، ولا تتهور\nرزقك مكتوب، وربنا معك\n\nمحبي معكم، وعائلة محبي معكم\n\nانت بعائلة محبي، انت بامان\n"
             requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": chat_id, "text": txt}, timeout=10)
             return
-        txt = f"عائلة محبي - التقرير اليومي\n\n{date_str}\nبتوقيت مكة\n----------------\n" + build_news_text(today_list) + "\n----------------\nلا تدخل وقت الخبر القوي\nانتظر السوق يهدى، بعدين حلل وادخل نظيف\n\nانت بعائلة محبي، انت بامان\n@Lovers6777"
+        txt = f"عائلة محبي - التقرير اليومي\n\n{date_str}\nبتوقيت مكة\n----------------\n" + build_news_text(today_list) + "\n----------------\nلا تدخل وقت الخبر القوي\nانتظر السوق يهدى، بعدين حلل وادخل نظيف\n\nانت بعائلة محبي، انت بامان\n"
         requests.post(f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage", json={"chat_id": chat_id, "text": txt}, timeout=10)
     except Exception as e:
         print(f"daily error: {e}")
         send_msg(chat_id, "عائلة محبي - التقرير اليومي\n\nاليوم ما توجد اخبار قوية ولا وسط يا عائلة\n\nالسوق هادي اليوم، حلل وتوكل على ربنا\nلا تستعجل، ولا تتهور\n\nمحبي معكم")
 def send_daily_report():
-    for cid in CHAT_IDS: send_daily_report_to(cid); time.sleep(1)
+    for cid in list(CHAT_IDS): send_daily_report_to(cid); time.sleep(1)
 # ============ الى هنا - كودك انت ============
 
-# لوب - نفس توقيتاتك - تقرير يومي 7 الصبح، اسبوعي الاحد 9:30
+# توماتيك - اذا انضاف البوت لقروب جديد يرسل لك اشعار
+OWNER_ID = -1002238358976
+offset = 0
+def auto_join_loop():
+    global offset
+    while True:
+        try:
+            r = requests.get(f"https://api.telegram.org/bot{BOT_TOKEN}/getUpdates", params={"offset": offset, "timeout": 10}, timeout=15).json()
+            for upd in r.get("result", []):
+                offset = upd["update_id"] + 1
+                msg = upd.get("message") or {}
+                # اذا البوت انضاف
+                members = msg.get("new_chat_members", [])
+                for m in members:
+                    if m.get("is_bot"):
+                        cid = msg.get("chat", {}).get("id")
+                        title = msg.get("chat", {}).get("title", "")
+                        if cid and cid not in CHAT_IDS:
+                            CHAT_IDS.append(cid)
+                            send_msg(cid, "👑 هلا عائلة محبي، انضافيت عندكم، انا معكم، ببدا ارسل لكم الاخبار 👑❤️")
+                            send_msg(OWNER_ID, f"👑 انضافيت بقروب جديد: {title}\nID: {cid}\nتمت اضافته توماتيك، وافق عليه؟")
+                # اذا انت كتبت /start بالقروب
+                if msg.get("text") == "/start" and msg.get("chat", {}).get("id") not in CHAT_IDS:
+                    cid = msg.get("chat", {}).get("id")
+                    CHAT_IDS.append(cid)
+                    send_msg(cid, "👑 تم تفعيل اخبار محبي هنا 👑")
+        except: pass
+        time.sleep(5)
+
+threading.Thread(target=auto_join_loop, daemon=True).start()
+
+# لوب - تقرير يومي 7 الصبح، اسبوعي الاحد 9:30
 def news_loop():
     last_daily = ""; last_weekly = ""
     while True:
@@ -379,6 +408,6 @@ def news_loop():
         time.sleep(60)
 
 threading.Thread(target=news_loop, daemon=True).start()
-print("Mohby News Bot started - نفس وزنة الاخبار", flush=True)
+print("Mohby News Bot started", flush=True)
 while True:
     time.sleep(60)
